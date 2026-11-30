@@ -37,6 +37,7 @@ thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+mimalloc = "0.1.52"
 
 [dev-dependencies]
 wiremock = "0.6"
