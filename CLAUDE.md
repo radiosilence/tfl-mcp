@@ -1,6 +1,6 @@
 # tfl-mcp
 
-An MCP and GraphQL server over the Transport for London Unified API, built as the `tfl` binary. `crates/tfl-api-client` is generated from TfL's OpenAPI spec by `cargo xtask regen` and never edited by hand; `crates/tfl-mcp` is the server. It ships as a container image (`ghcr.io/radiosilence/tfl-mcp`), which jaritanet deploys behind mcp-gateway by tracking this repository's releases, and as signed binaries on each GitHub release.
+An MCP and GraphQL server over the Transport for London Unified API, built as the `tfl` binary. `crates/tfl-api-client` is generated from TfL's OpenAPI spec by `cargo xtask regen` and never edited by hand; `crates/tfl-mcp` is the server. It ships as a container image (`ghcr.io/radiosilence/tfl-mcp`), which jaritanet deploys behind mcp-gateway by tracking this repository's releases, and as static Linux binaries on each GitHub release.
 
 ## Git
 
@@ -24,12 +24,11 @@ Most jobs run only when the change touches their domain, so a skipped job is exp
 
 - `rust`: crates, xtask, `codegen/` (the tests read the spec), the manifests, `Cargo.lock`, `.cargo/`, rustfmt and clippy settings. Runs `Format` and `Linux` (clippy and the tests).
 - `codegen`: the generated client, xtask, `codegen/`, and a `Cargo.lock` change that reaches xtask's dependencies. Runs the drift check.
-- `apple`: the native inputs the Linux jobs cannot vouch for on macOS (manifests, build scripts, `.cargo/`, the toolchain, a `Cargo.lock` change that reaches a workspace member's dependencies), code near a `cfg` for an Apple target, or a release. Runs `macOS` (the tests, plus both darwin release builds on a release PR). The account's macOS runners are few and shared, so a plain source change does not take one.
 - `docker`: `Dockerfile` or a native input of the server (not xtask's) on a pull request; on main any `rust` change, since CD ships the binaries. Runs the musl builds and the image.
 
 `Changelog` always runs. Whether a `Cargo.lock` change reaches a domain is decided by `.github/scripts/lock_inputs.py`; if it fails, the change counts. To add a domain, add its output to `changes` with an allowlist of paths, gate its jobs with a job-level `if:`, and add them to `needs:` of `checks`.
 
-Main pushes the image as `:<sha>` while the checks run; CD tags it `sha-<short>` once they pass and moves `main` onto it when the commit descends from the one `main` holds (its `org.opencontainers.image.revision` label), so a release run finishing late never moves `main` backwards; a release adds the version tags. The release binaries are built once: the Linux tarballs are what the image holds and what the release attaches, and the macOS release build starts alongside the checks.
+Main pushes the image as `:<sha>` while the checks run; CD tags it `sha-<short>` once they pass and moves `main` onto it when the commit descends from the one `main` holds (its `org.opencontainers.image.revision` label), so a release run finishing late never moves `main` backwards; a release adds the version tags. The release binaries are built once: the Linux tarballs are what the image holds and what the release attaches.
 
 ## Check
 
