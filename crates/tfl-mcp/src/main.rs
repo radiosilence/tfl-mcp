@@ -185,3 +185,10 @@ async fn verify_app_key(app_key: &Option<String>) -> anyhow::Result<()> {
         .await
         .map_err(|e| anyhow::anyhow!("{e}. Unset TFL_APP_KEY to use TfL anonymously."))
 }
+
+/// musl's allocator, which the static Linux builds otherwise use, is slow and
+/// serialises threads that allocate at once; glibc's keeps freed memory in
+/// per-thread arenas. mimalloc is fast under concurrent load and returns
+/// freed memory to the system.
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
