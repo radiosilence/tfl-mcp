@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.9
+
+### Changed
+
+- **mimalloc is the global allocator.** It is faster than musl's allocator under concurrent load and returns freed memory to the system.
+
+### Internal
+
+- **Builds use the latest stable Rust.** mise installs `rust` at `latest`.
+
 ## 1.3.8
 
 ### Security
