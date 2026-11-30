@@ -1,8 +1,8 @@
 name: Cancel a closed pull request's runs
 
 # GitHub keeps running a pull request's workflows after it is merged or
-# closed. Those runs hold the few macOS runners that main and a release are
-# waiting for, so a closed pull request gives them up at once.
+# closed. Those runs hold runners that main and a release are waiting for, so
+# a closed pull request gives them up at once.
 on:
   pull_request:
     types: [closed]

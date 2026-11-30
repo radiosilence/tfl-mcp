@@ -1,0 +1,1 @@
+- **macOS builds and releases.** CI no longer tests on macOS, and a release no longer builds, signs or notarises darwin binaries. The project runs only on Linux, so a release ships the Linux tarballs and the container image.
