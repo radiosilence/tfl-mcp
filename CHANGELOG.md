@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.10
+
+### Security
+
+- **TLS prefers post-quantum key exchange.** rustls moves to 0.23.48, which always offers the hybrid X25519MLKEM768 group first, so a TLS session with a server that supports it cannot be decrypted later by a quantum computer.
+
+### Removed
+
+- **macOS builds and releases.** CI no longer tests on macOS, and a release no longer builds, signs or notarises darwin binaries. The project runs only on Linux, so a release ships the Linux tarballs and the container image.
+
+### Internal
+
+- **Cargo dependencies updated.** `cargo update` moves 97 crate(s) to their newest releases: `allocator-api2`, `android_system_properties`, `anstream`, `anstyle`, `anstyle-parse`, `anstyle-query`, `anstyle-wincon`, `anyhow`, `ar_archive_writer`, `async-compression`, `block-buffer`, `bumpalo`, `bytes`, `cc`, `clap`, `clap_builder`, `clap_complete`, `clap_derive`, `clap_lex`, `colorchoice`, `compression-codecs`, `const-oid`, `crc32fast`, `crypto-common`, `digest`, `errno`, `find-msvc-tools`, `flate2`, `form_urlencoded`, `futures-lite`, `h2`, `hashbrown`, `http`, `hybrid-array`, `hyper`, `ipnet`, `itoa`, `jiff`, `jiff`, `jiff-core`, `jiff-core`, `jiff-static`, `jiff-static`, `jiff-tzdb`, `jiff-tzdb`, `jiff-tzdb-platform`, `mime`, `mio`, `object`, `pest`, `pest_derive`, `pest_generator`, `pest_meta`, `pest_stack_guard`, `pin-project-lite`, `polling`, `psm`, `rand`, `rand_pcg`, `regex`, `regex-automata`, `regex-syntax`, `rmcp`, `rmcp-macros`, `rustc-hash`, `rustls`, `rustls-pki-types`, `rustls-webpki`, `serde_with`, `serde_with_macros`, `sha2`, `smallvec`, `syn`, `toml_datetime`, `toml_edit`, `toml_parser`, `typenum`, `ucd-trie`, `unicode-general-category`, `unicode-normalization`, `url`, `uuid`, `walkdir`, `webpki-root-certs`, `windows-link`, `windows-sys`, `winnow`, `zeroize`, `zlib-rs`.
+
 ## 1.3.9
 
 ### Changed
