@@ -26,6 +26,9 @@ permissions:
   contents: read
 
 env:
+  # A task runs with the tools its job installed, never installing the rest
+  # of mise.toml on the way.
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
   CARGO_TERM_COLOR: always
   IMAGE: ghcr.io/radiosilence/tfl-mcp
 
@@ -34,7 +37,7 @@ env:
 # group of its own and is never cancelled, nor is a manual run, which is how a
 # failed release is retried. The group is chosen before any job runs, so it
 # cannot ask `changes`: a push may release when its head commit is titled
-# `release: ` (as `just release` names its pull request) or changes the
+# `release: ` (as `mise run release` names its pull request) or changes the
 # server's Cargo.toml, which carries the version.
 concurrency:
   group: "ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && format('dispatch-{0}', github.run_id) || (startsWith(github.event.head_commit.message, 'release: ') || contains(github.event.head_commit.modified, 'crates/tfl-mcp/Cargo.toml')) && format('release-{0}', github.sha) || 'main' }}"
@@ -77,7 +80,7 @@ jobs:
         # change?" rather than "was everything recognisably irrelevant?". The
         # cost is that a new top-level directory of code is invisible here
         # until it is added below. Markdown is documentation wherever it sits.
-        # justfile and mise.toml are absent on purpose: no job here reads them.
+        # mise-tasks/ and mise.toml are absent on purpose: no job here reads them.
         #
         # Steps run under `bash -e`, where grep finding nothing is a failing
         # command rather than an answer, so every question is asked in a
@@ -205,7 +208,7 @@ jobs:
           components: rustfmt
       - run: cargo fmt --all -- --check
 
-  # CHANGELOG.md is generated from changelog.d/ (scripts/changelog.py). A pull
+  # CHANGELOG.md is generated from changelog.d/ (mise-tasks/changelog/_default). A pull
   # request adds fragments without regenerating it, so only its fragments and
   # the released versions are checked; one that writes CHANGELOG.md, as a
   # release does, must write exactly what the fragments make.
@@ -217,14 +220,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
-      - run: python3 -m unittest scripts/test_changelog.py
+      - run: mise-tasks/changelog/test
       - env:
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" = "pull_request" ] && git diff --name-only HEAD^1 HEAD | grep -qx CHANGELOG.md; then
-            python3 scripts/changelog.py --check
+            mise-tasks/changelog/_default --check
           else
-            python3 scripts/changelog.py --lint
+            mise-tasks/changelog/_default --lint
           fi
 
   # Clippy and the tests on one runner, with one target directory and one
