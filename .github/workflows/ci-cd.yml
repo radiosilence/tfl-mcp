@@ -140,6 +140,10 @@ jobs:
             fi
           fi
           touches() { printf '%s\n' "$files" | grep -E "$1" | grep -qvE '\.md$'; }
+          # A workflow change counts for every job on main, and on a pull request
+          # only for the workflow lint: a full run for every CI edit buys nothing
+          # main's own run does not catch.
+          github='|^\.github/'; [ "${{ github.event_name }}" != pull_request ] || github=
           if [ "$state" != "OPEN" ]; then
             echo "pull request #$PR is no longer open -- skipping everything"
             rust=false codegen=false docker=false release=false
@@ -154,12 +158,12 @@ jobs:
             # Anything cargo compiles or that decides how, and the formatter's
             # and linter's settings. The server's tests read the spec under
             # codegen/ with include_str!.
-            touches '^crates/|^xtask/|^codegen/|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain|^\.?(rustfmt|clippy)\.toml$|^\.github/' || rust=false
+            touches '^crates/|^xtask/|^codegen/|^Cargo\.(toml|lock)$|^\.cargo/|^rust-toolchain|^\.?(rustfmt|clippy)\.toml$'"$github" || rust=false
             # The generated client is a function of the generator, the spec,
             # the toolchain and rustfmt's settings, since the generator formats
             # its output; a hand-edit under generated/ also shows here.
             if [ "$lock_codegen" != true ]; then
-              touches '^crates/tfl-api-client/|^xtask/|^codegen/|^Cargo\.toml$|^\.cargo/|^rust-toolchain|^\.?rustfmt\.toml$|^\.github/' || codegen=false
+              touches '^crates/tfl-api-client/|^xtask/|^codegen/|^Cargo\.toml$|^\.cargo/|^rust-toolchain|^\.?rustfmt\.toml$'"$github" || codegen=false
             fi
             # The image is the static musl binaries copied into it. The Rust
             # jobs already check the code, so a pull request builds them and
@@ -168,7 +172,7 @@ jobs:
             # did, since CD ships them.
             if [ "$EVENT" = "pull_request" ] || [ "$rust" = false ]; then
               [ "$lock_server" = true ] \
-                || touches '^Dockerfile$|^Cargo\.toml$|^crates/[^/]+/Cargo\.toml$|^crates/.*build\.rs$|^\.cargo/|^rust-toolchain|^\.github/' \
+                || touches '^Dockerfile$|^Cargo\.toml$|^crates/[^/]+/Cargo\.toml$|^crates/.*build\.rs$|^\.cargo/|^rust-toolchain'"$github" \
                 || docker=false
             fi
           fi
