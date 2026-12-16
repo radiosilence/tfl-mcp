@@ -24,9 +24,9 @@ Most jobs run only when the change touches their domain, so a skipped job is exp
 
 - `rust`: crates, xtask, `codegen/` (the tests read the spec), the manifests, `Cargo.lock`, `.cargo/`, rustfmt and clippy settings. Runs `Format` and `Linux` (clippy and the tests).
 - `codegen`: the generated client, xtask, `codegen/`, and a `Cargo.lock` change that reaches xtask's dependencies. Runs the drift check.
-- `docker`: `Dockerfile` or a native input of the server (not xtask's) on a pull request; on main any `rust` change, since CD ships the binaries. Runs the musl builds and the image.
+- `docker`: `Dockerfile` or any `rust` change, since CD ships the binaries. Runs the musl builds and the image, on main only: a pull request builds nothing.
 
-`Changelog` always runs. Whether a `Cargo.lock` change reaches a domain is decided by `.github/scripts/lock_inputs.py`; if it fails, the change counts. To add a domain, add its output to `changes` with an allowlist of paths, gate its jobs with a job-level `if:`, and add them to `needs:` of `checks`.
+`Changelog` always runs. Whether a `Cargo.lock` change reaches `codegen` is decided by `.github/scripts/lock_inputs.py`; if it fails, the change counts. To add a domain, add its output to `changes` with an allowlist of paths, gate its jobs with a job-level `if:`, and add them to `needs:` of `checks`.
 
 Main pushes the image as `:<sha>` while the checks run; CD tags it `sha-<short>` once they pass and moves `main` onto it when the commit descends from the one `main` holds (its `org.opencontainers.image.revision` label), so a release run finishing late never moves `main` backwards; a release adds the version tags. The release binaries are built once: the Linux tarballs are what the image holds and what the release attaches.
 

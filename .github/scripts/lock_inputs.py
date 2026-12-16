@@ -1,12 +1,10 @@
-"""Whether a change to Cargo.lock reaches the code generator or the server build.
+"""Whether a change to Cargo.lock reaches the code generator.
 
 The lockfile is shared by the whole workspace, so a change to it says nothing
 on its own about which jobs it can break. This prints `codegen=true|false`
-and `server=true|false` for the change between two commits:
-
-- codegen: a package xtask depends on, directly or not, was added, removed or
-  changed. The generated client is a function of xtask and the spec alone.
-- server: the same for tfl-mcp alone, the binary the musl builds ship.
+for the change between two commits: true when a package xtask depends on,
+directly or not, was added, removed or changed. The generated client is a
+function of xtask and the spec alone.
 
     python3 lock_inputs.py BASE HEAD
 """
@@ -51,7 +49,6 @@ def main():
     base, head = sys.argv[1:3]
     old, new = show(base, "Cargo.lock"), show(head, "Cargo.lock")
     print(f"codegen={str(reaches(old, new, ['xtask'])).lower()}")
-    print(f"server={str(reaches(old, new, ['tfl-mcp'])).lower()}")
 
 
 main()
