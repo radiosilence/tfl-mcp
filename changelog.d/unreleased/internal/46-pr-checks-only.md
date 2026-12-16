@@ -1,0 +1,1 @@
+- **Pull requests run the checks on Linux and build nothing.** A PR no longer builds the static binaries or the image, which main builds whenever the code or the `Dockerfile` changes.
