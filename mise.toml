@@ -2,7 +2,7 @@
 rust = { version = "latest", components = "rustfmt,clippy" }
 "aqua:rhysd/actionlint" = "1.7.12"
 "aqua:koalaman/shellcheck" = "0.11.0"
-lefthook = "latest"
+hk = "2.18.0"
 
 [settings]
 # Including tasks from a git source is experimental in mise.
