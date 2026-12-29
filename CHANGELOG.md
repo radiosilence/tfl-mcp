@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.13
+
+### Internal
+
+- **Cargo dependencies updated.** `tokio`.
+- **Cargo dependencies updated.** Every crate in the lockfile moves to its newest compatible release.
+
 ## 1.3.12
 
 ### Internal
